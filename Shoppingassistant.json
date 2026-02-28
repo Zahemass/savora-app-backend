@@ -1,0 +1,1204 @@
+{
+  "info": {
+    "name": "Smart Shopping Assistant API v2",
+    "description": "Complete API collection with simplified token-based authentication for college project",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "version": "2.0.0"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "auth_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "user_email",
+      "value": "test@example.com",
+      "type": "string"
+    },
+    {
+      "key": "user_password",
+      "value": "password123",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "🏠 Health Check",
+      "item": [
+        {
+          "name": "API Health Check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/",
+              "host": ["{{base_url}}"],
+              "path": [""]
+            },
+            "description": "Check if API is running and get list of available endpoints"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "🔐 Authentication (Simplified)",
+      "item": [
+        {
+          "name": "Sign Up (Register New User)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    var jsonData = pm.response.json();",
+                  "    if (jsonData.success && jsonData.data.token) {",
+                  "        pm.collectionVariables.set('auth_token', jsonData.data.token);",
+                  "        console.log('✅ Token saved:', jsonData.data.token);",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{user_email}}\",\n  \"password\": \"{{user_password}}\",\n  \"fullName\": \"Test User\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/signup",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "signup"]
+            },
+            "description": "Register a new user - No email verification needed!"
+          },
+          "response": []
+        },
+        {
+          "name": "Sign In (Login)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    var jsonData = pm.response.json();",
+                  "    if (jsonData.success && jsonData.data.token) {",
+                  "        pm.collectionVariables.set('auth_token', jsonData.data.token);",
+                  "        console.log('✅ Token saved:', jsonData.data.token);",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{user_email}}\",\n  \"password\": \"{{user_password}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/signin",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "signin"]
+            },
+            "description": "Login with existing credentials - Returns auth token instantly"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Current User",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auth_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/auth/me",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "me"]
+            },
+            "description": "Get current authenticated user details using token"
+          },
+          "response": []
+        },
+        {
+          "name": "Sign Out",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    pm.collectionVariables.set('auth_token', '');",
+                  "    console.log('✅ Token cleared');",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auth_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/auth/signout",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "signout"]
+            },
+            "description": "Logout current user and invalidate token"
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Account",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auth_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/auth/account",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "account"]
+            },
+            "description": "Delete user account permanently"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "📊 Dashboard",
+      "item": [
+        {
+          "name": "Get Trending Products",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/dashboard/trending?limit=10",
+              "host": ["{{base_url}}"],
+              "path": ["api", "dashboard", "trending"],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "10",
+                  "description": "Number of products to return"
+                }
+              ]
+            },
+            "description": "Get most searched/trending products with lowest prices"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Recent Price Updates",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/dashboard/updates?limit=15",
+              "host": ["{{base_url}}"],
+              "path": ["api", "dashboard", "updates"],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "15"
+                }
+              ]
+            },
+            "description": "Get recently updated product prices across platforms"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Dashboard Summary",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/dashboard/summary",
+              "host": ["{{base_url}}"],
+              "path": ["api", "dashboard", "summary"]
+            },
+            "description": "Get overall statistics - total products, platforms, average discount"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "🛍️ Products & Price Comparison",
+      "item": [
+        {
+          "name": "Search Products",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auth_token}}",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/products/search?q=iphone&limit=20",
+              "host": ["{{base_url}}"],
+              "path": ["api", "products", "search"],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "iphone",
+                  "description": "Search query"
+                },
+                {
+                  "key": "category",
+                  "value": "Electronics",
+                  "disabled": true,
+                  "description": "Filter by category"
+                },
+                {
+                  "key": "minPrice",
+                  "value": "10000",
+                  "disabled": true
+                },
+                {
+                  "key": "maxPrice",
+                  "value": "100000",
+                  "disabled": true
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "Search products by name, filter by category and price range"
+          },
+          "response": []
+        },
+        {
+          "name": "Search Samsung Products",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/products/search?q=samsung",
+              "host": ["{{base_url}}"],
+              "path": ["api", "products", "search"],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "samsung"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Search Electronics Under 50k",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/products/search?category=Electronics&maxPrice=50000",
+              "host": ["{{base_url}}"],
+              "path": ["api", "products", "search"],
+              "query": [
+                {
+                  "key": "category",
+                  "value": "Electronics"
+                },
+                {
+                  "key": "maxPrice",
+                  "value": "50000"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Compare Product Prices (ID=1)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/products/1/compare",
+              "host": ["{{base_url}}"],
+              "path": ["api", "products", "1", "compare"]
+            },
+            "description": "Compare prices for product ID 1 across all platforms"
+          },
+          "response": []
+        },
+        {
+          "name": "Compare Product Prices (ID=2)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/products/2/compare",
+              "host": ["{{base_url}}"],
+              "path": ["api", "products", "2", "compare"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get All Categories",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/products/categories",
+              "host": ["{{base_url}}"],
+              "path": ["api", "products", "categories"]
+            },
+            "description": "Get list of all available product categories"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "💎 Phantom Deal Optimizer",
+      "item": [
+        {
+          "name": "Optimize Small Cart (3 items)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"products\": [1, 2, 3]\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/phantom/optimize",
+              "host": ["{{base_url}}"],
+              "path": ["api", "phantom", "optimize"]
+            },
+            "description": "Find best platform for each product to maximize savings - Small cart example"
+          },
+          "response": []
+        },
+        {
+          "name": "Optimize Large Cart (5 items)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"products\": [1, 2, 3, 4, 5]\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/phantom/optimize",
+              "host": ["{{base_url}}"],
+              "path": ["api", "phantom", "optimize"]
+            },
+            "description": "Optimize larger cart with 5 products"
+          },
+          "response": []
+        },
+        {
+          "name": "Optimize Apple Products Cart",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"products\": [1, 4, 6, 7, 8]\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/phantom/optimize",
+              "host": ["{{base_url}}"],
+              "path": ["api", "phantom", "optimize"]
+            },
+            "description": "Optimize cart with Apple products (iPhone, AirPods, MacBook, iPad, Watch)"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Platform Distribution",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"products\": [1, 2, 3, 4, 5]\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/phantom/distribution",
+              "host": ["{{base_url}}"],
+              "path": ["api", "phantom", "distribution"]
+            },
+            "description": "See which platforms have the best deals for your cart"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "🔮 Future Matchmaker (Buy or Wait)",
+      "item": [
+        {
+          "name": "Should I Buy iPhone Now? (ID=1)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/predict/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "predict", "1"]
+            },
+            "description": "Get AI prediction: Should I buy iPhone now or wait for price drop?"
+          },
+          "response": []
+        },
+        {
+          "name": "Should I Buy Samsung Now? (ID=2)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/predict/2",
+              "host": ["{{base_url}}"],
+              "path": ["api", "predict", "2"]
+            },
+            "description": "Get buy/wait recommendation for Samsung Galaxy"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Price Trend (30 days)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/predict/1/trend?days=30",
+              "host": ["{{base_url}}"],
+              "path": ["api", "predict", "1", "trend"],
+              "query": [
+                {
+                  "key": "days",
+                  "value": "30"
+                }
+              ]
+            },
+            "description": "Get price history and trend for last 30 days"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Price Trend (7 days)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/predict/1/trend?days=7",
+              "host": ["{{base_url}}"],
+              "path": ["api", "predict", "1", "trend"],
+              "query": [
+                {
+                  "key": "days",
+                  "value": "7"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "💰 Price Estimator (GST Calculator)",
+      "item": [
+        {
+          "name": "Estimate iPhone Price",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"basePrice\": 134900,\n  \"deliveryCharge\": 50\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/price/estimate",
+              "host": ["{{base_url}}"],
+              "path": ["api", "price", "estimate"]
+            },
+            "description": "Calculate final price with 18% GST and delivery charges"
+          },
+          "response": []
+        },
+        {
+          "name": "Estimate Laptop Price",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"basePrice\": 114900,\n  \"deliveryCharge\": 0\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/price/estimate",
+              "host": ["{{base_url}}"],
+              "path": ["api", "price", "estimate"]
+            },
+            "description": "MacBook price with free delivery"
+          },
+          "response": []
+        },
+        {
+          "name": "Estimate Multiple Items Cart",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [\n    {\n      \"name\": \"iPhone 15 Pro Max\",\n      \"price\": 134900,\n      \"quantity\": 1\n    },\n    {\n      \"name\": \"AirPods Pro 2nd Gen\",\n      \"price\": 24900,\n      \"quantity\": 2\n    },\n    {\n      \"name\": \"Apple Watch Series 9\",\n      \"price\": 44900,\n      \"quantity\": 1\n    }\n  ],\n  \"deliveryCharge\": 100\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/price/cart-total",
+              "host": ["{{base_url}}"],
+              "path": ["api", "price", "cart-total"]
+            },
+            "description": "Calculate total for multiple items with quantities"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "🥦 Grocery Planning",
+      "item": [
+        {
+          "name": "Get All Grocery Categories",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/grocery/categories",
+              "host": ["{{base_url}}"],
+              "path": ["api", "grocery", "categories"]
+            },
+            "description": "Get categories: Staples, Dairy, Vegetables, Fruits, Snacks, Beverages"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Staples Items",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/grocery/items/Staples",
+              "host": ["{{base_url}}"],
+              "path": ["api", "grocery", "items", "Staples"]
+            },
+            "description": "Get all staple items (rice, wheat, oil, etc.)"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Dairy Items",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/grocery/items/Dairy",
+              "host": ["{{base_url}}"],
+              "path": ["api", "grocery", "items", "Dairy"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get All Grocery Items",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/grocery/items/all",
+              "host": ["{{base_url}}"],
+              "path": ["api", "grocery", "items", "all"]
+            },
+            "description": "Get complete grocery list"
+          },
+          "response": []
+        },
+        {
+          "name": "Calculate Plan for Family of 4",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"familySize\": 4,\n  \"budget\": 5000,\n  \"groceryCycle\": \"monthly\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/grocery/calculate",
+              "host": ["{{base_url}}"],
+              "path": ["api", "grocery", "calculate"]
+            },
+            "description": "Get AI-suggested grocery list for family of 4 with ₹5000 budget"
+          },
+          "response": []
+        },
+        {
+          "name": "Calculate Plan for Family of 2",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"familySize\": 2,\n  \"budget\": 3000,\n  \"groceryCycle\": \"monthly\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/grocery/calculate",
+              "host": ["{{base_url}}"],
+              "path": ["api", "grocery", "calculate"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Save Grocery Plan (Auth Required)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auth_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [\n    {\n      \"grocery_item_id\": 1,\n      \"quantity\": 5,\n      \"estimated_price\": 600\n    },\n    {\n      \"grocery_item_id\": 2,\n      \"quantity\": 10,\n      \"estimated_price\": 400\n    },\n    {\n      \"grocery_item_id\": 6,\n      \"quantity\": 30,\n      \"estimated_price\": 1800\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/grocery/plan",
+              "host": ["{{base_url}}"],
+              "path": ["api", "grocery", "plan"]
+            },
+            "description": "Save custom grocery plan (requires login)"
+          },
+          "response": []
+        },
+        {
+          "name": "Get My Grocery Plan (Auth Required)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auth_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/grocery/plan",
+              "host": ["{{base_url}}"],
+              "path": ["api", "grocery", "plan"]
+            },
+            "description": "Get saved grocery plan for logged-in user"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "👤 User Profile & Favorites",
+      "item": [
+        {
+          "name": "Get My Profile",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auth_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/user/profile",
+              "host": ["{{base_url}}"],
+              "path": ["api", "user", "profile"]
+            },
+            "description": "Get authenticated user's profile information"
+          },
+          "response": []
+        },
+        {
+          "name": "Update My Profile",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auth_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"full_name\": \"Updated Name\",\n  \"email\": \"newemail@example.com\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/user/profile",
+              "host": ["{{base_url}}"],
+              "path": ["api", "user", "profile"]
+            },
+            "description": "Update user profile (name, email)"
+          },
+          "response": []
+        },
+        {
+          "name": "Get My Search History",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auth_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/user/search-history?limit=20",
+              "host": ["{{base_url}}"],
+              "path": ["api", "user", "search-history"],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "View recently searched products"
+          },
+          "response": []
+        },
+        {
+          "name": "Add iPhone to Favorites",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auth_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productId\": 1\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/user/favorites",
+              "host": ["{{base_url}}"],
+              "path": ["api", "user", "favorites"]
+            },
+            "description": "Add product to favorites list"
+          },
+          "response": []
+        },
+        {
+          "name": "Add MacBook to Favorites",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auth_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productId\": 6\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/user/favorites",
+              "host": ["{{base_url}}"],
+              "path": ["api", "user", "favorites"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get My Favorites",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auth_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/user/favorites",
+              "host": ["{{base_url}}"],
+              "path": ["api", "user", "favorites"]
+            },
+            "description": "Get all favorite products"
+          },
+          "response": []
+        },
+        {
+          "name": "Remove from Favorites (ID=1)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auth_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/user/favorites/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "user", "favorites", "1"]
+            },
+            "description": "Remove product from favorites"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "🤖 AI Shopping Assistant (GPT-3.5)",
+      "item": [
+        {
+          "name": "Ask: iPhone vs Samsung?",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"Should I buy iPhone 15 Pro or Samsung Galaxy S24 Ultra? Which is better value for money?\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/ai/chat",
+              "host": ["{{base_url}}"],
+              "path": ["api", "ai", "chat"]
+            },
+            "description": "Chat with AI about product comparison"
+          },
+          "response": []
+        },
+        {
+          "name": "Ask: Best Budget Phone?",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"What's the best smartphone under ₹30,000 in India?\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/ai/chat",
+              "host": ["{{base_url}}"],
+              "path": ["api", "ai", "chat"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Ask: When to Buy Laptop?",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"When is the best time to buy a laptop in India? Should I wait for sales?\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/ai/chat",
+              "host": ["{{base_url}}"],
+              "path": ["api", "ai", "chat"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Chat with Conversation History",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"What about OnePlus 12? Is it worth considering?\",\n  \"conversationHistory\": [\n    {\n      \"role\": \"user\",\n      \"content\": \"Should I buy iPhone or Samsung?\"\n    },\n    {\n      \"role\": \"assistant\",\n      \"content\": \"Both are excellent flagship phones. iPhone offers better ecosystem integration and iOS experience, while Samsung provides more customization and features like S Pen support.\"\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/ai/chat",
+              "host": ["{{base_url}}"],
+              "path": ["api", "ai", "chat"]
+            },
+            "description": "Continue conversation with context"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Recommendations for Electronics",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"category\": \"Electronics\",\n  \"budget\": 50000,\n  \"preferences\": \"Good camera, long battery life, 5G support\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/ai/recommend",
+              "host": ["{{base_url}}"],
+              "path": ["api", "ai", "recommend"]
+            },
+            "description": "Get AI product recommendations based on budget and preferences"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Recommendations for Fashion",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"category\": \"Fashion\",\n  \"budget\": 5000,\n  \"preferences\": \"Running shoes with good cushioning\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/ai/recommend",
+              "host": ["{{base_url}}"],
+              "path": ["api", "ai", "recommend"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get General Shopping Tips",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/ai/tips",
+              "host": ["{{base_url}}"],
+              "path": ["api", "ai", "tips"]
+            },
+            "description": "Get 5 general money-saving shopping tips"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Tips for Buying Laptops",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/ai/tips?topic=buying laptops",
+              "host": ["{{base_url}}"],
+              "path": ["api", "ai", "tips"],
+              "query": [
+                {
+                  "key": "topic",
+                  "value": "buying laptops"
+                }
+              ]
+            },
+            "description": "Get specific tips about buying laptops"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Tips for Grocery Shopping",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/ai/tips?topic=grocery shopping",
+              "host": ["{{base_url}}"],
+              "path": ["api", "ai", "tips"],
+              "query": [
+                {
+                  "key": "topic",
+                  "value": "grocery shopping"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Analyze My Cart",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"products\": [1, 4, 6, 8]\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/ai/analyze-cart",
+              "host": ["{{base_url}}"],
+              "path": ["api", "ai", "analyze-cart"]
+            },
+            "description": "Get AI analysis and suggestions for your shopping cart"
+          },
+          "response": []
+        },
+        {
+          "name": "Get AI Conversation History",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auth_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/ai/history?limit=20",
+              "host": ["{{base_url}}"],
+              "path": ["api", "ai", "history"],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "Get your chat history with AI (requires login)"
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
